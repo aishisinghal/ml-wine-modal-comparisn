@@ -14,15 +14,20 @@ from src.modeling import MODEL_NAMES, train_and_evaluate_models
 ROOT = Path(__file__).parent
 ARTIFACT_PATH = ROOT / "models" / "wine_models.joblib"
 
-st.set_page_config(page_title="Wine Classifier Lab Notes", page_icon="🧪", layout="wide")
+st.set_page_config(page_title="Wine Classifier Lab Notes", page_icon="◒", layout="wide", initial_sidebar_state="expanded")
 
 with st.sidebar:
-    st.markdown("### Wine / ML notebook")
-    dark_mode = st.toggle("Dark appearance", key="dark_appearance")
+    st.markdown(
+        '<div class="brand"><span class="brand-mark">W</span><span><b>FIELDNOTES</b><small>Machine learning studio</small></span></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown('<div class="side-label">WORKSPACE</div>', unsafe_allow_html=True)
+    dark_mode = st.toggle("Dark theme", key="dark_appearance")
     section = st.radio(
-        "Go to",
+        "Pages",
         ["Overview", "Explore the data", "Compare models", "Try a prediction", "How it works"],
     )
+    st.markdown('<div class="sidebar-foot"><span class="status-dot"></span> Wine dataset <b>·</b> 178 samples</div>', unsafe_allow_html=True)
 
 if dark_mode:
     page, panel, sidebar, ink, muted, line, accent = (
@@ -36,19 +41,47 @@ else:
 st.markdown(
     f"""
     <style>
-    .stApp {{ background: {page}; color: {ink}; }}
-    [data-testid="stAppViewContainer"] {{ background: {page}; }}
-    [data-testid="stHeader"] {{ background: transparent; }}
-    [data-testid="stSidebar"] {{ background: {sidebar}; border-right: 1px solid {line}; }}
-    .block-container {{ max-width: 1320px; padding-top: 2.1rem; padding-bottom: 4rem; }}
-    h1, h2, h3 {{ color: {ink}; font-family: "Segoe UI", Arial, sans-serif; letter-spacing: -0.025em; }}
-    .project-hero {{ padding: 1.25rem 0 1.45rem; margin-bottom: 1.35rem; border-bottom: 1px solid {line}; }}
-    .project-kicker {{ color: {accent}; font: 700 0.72rem/1.4 "Segoe UI", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5rem; }}
-    .project-hero h1 {{ color: {ink}; font-size: clamp(2rem, 4vw, 3rem); margin: 0; }}
-    .project-hero p {{ color: {muted}; font-size: 1rem; margin: 0.6rem 0 0; }}
-    [data-testid="stMetric"] {{ background: {panel}; border: 1px solid {line}; border-radius: 8px; padding: 0.85rem 1rem; }}
-    [data-testid="stDataFrame"], [data-testid="stExpander"] {{ border-color: {line}; }}
-    [data-testid="stAlert"] {{ border-radius: 8px; }}
+    :root {{ --page:{page}; --panel:{panel}; --sidebar:{sidebar}; --ink:{ink}; --muted:{muted}; --line:{line}; --accent:{accent}; }}
+    .stApp, [data-testid="stAppViewContainer"] {{ background:var(--page); color:var(--ink); }}
+    [data-testid="stHeader"] {{ background:transparent; }}
+    [data-testid="stSidebar"] {{ background:var(--sidebar); border-right:1px solid var(--line); }}
+    [data-testid="stSidebar"] > div:first-child {{ padding:1.15rem .9rem 1rem; }}
+    .block-container {{ max-width:1440px; padding:1.35rem clamp(1.1rem,3vw,2.8rem) 4rem; }}
+    h1,h2,h3 {{ color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; letter-spacing:-.035em; }}
+    h1 {{ font-size:clamp(2rem,3vw,2.8rem)!important; font-weight:650!important; }}
+    h2 {{ font-size:1.45rem!important; font-weight:620!important; }}
+    h3 {{ font-size:1.05rem!important; font-weight:620!important; }}
+    p, label {{ color:var(--ink); }}
+    .brand {{ display:flex; align-items:center; gap:.7rem; padding:.3rem .45rem 1.45rem; color:var(--ink); }}
+    .brand-mark {{ display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:10px; background:#252722; color:#f6f5f0; font:700 1.05rem Georgia,serif; }}
+    .brand b {{ display:block; letter-spacing:.13em; font-size:.73rem; }}
+    .brand small {{ display:block; color:var(--muted); font-size:.72rem; margin-top:.12rem; }}
+    .side-label {{ color:var(--muted); font-size:.64rem; letter-spacing:.15em; font-weight:700; padding:.1rem .5rem .45rem; }}
+    [data-testid="stSidebar"] [role="radiogroup"] {{ gap:.22rem; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label {{ border-radius:8px; padding:.48rem .55rem; transition:background .15s ease; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {{ background:var(--line); }}
+    [data-testid="stSidebar"] [role="radiogroup"] label p {{ font-size:.87rem; }}
+    .sidebar-foot {{ position:relative; margin:2rem .3rem 0; padding:.75rem .65rem; border:1px solid var(--line); border-radius:9px; color:var(--muted); font-size:.72rem; }}
+    .sidebar-foot b {{ color:var(--muted); padding:0 .15rem; }}
+    .status-dot {{ display:inline-block; width:7px; height:7px; background:#739677; border-radius:50%; margin-right:.35rem; }}
+    .topline {{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.55rem; color:var(--muted); font-size:.7rem; letter-spacing:.14em; font-weight:700; text-transform:uppercase; }}
+    .topline span:last-child {{ letter-spacing:.02em; text-transform:none; font-weight:500; }}
+    .project-hero {{ position:relative; overflow:hidden; padding:clamp(1.45rem,3.5vw,2.65rem); margin:0 0 1.35rem; border-radius:16px; background:#252722; color:#f8f6f0; box-shadow:0 10px 28px rgba(30,32,28,.10); }}
+    .project-hero:after {{ content:""; position:absolute; width:250px; height:250px; right:-65px; top:-105px; border:1px solid rgba(245,241,229,.13); border-radius:50%; box-shadow:0 0 0 28px rgba(245,241,229,.035),0 0 0 58px rgba(245,241,229,.025); }}
+    .project-kicker {{ color:#d5a394; font:700 .68rem/1.4 "Segoe UI",sans-serif; letter-spacing:.17em; text-transform:uppercase; margin-bottom:.7rem; }}
+    .project-hero h1 {{ color:#faf8f2; font-size:clamp(2rem,4vw,3.15rem); line-height:1.08; margin:0; max-width:760px; }}
+    .project-hero p {{ color:#c9c8c1; font-size:1rem; margin:.7rem 0 0; max-width:650px; }}
+    .hero-meta {{ display:flex; flex-wrap:wrap; gap:.45rem; margin-top:1.25rem; }}
+    .hero-meta span {{ border:1px solid rgba(255,255,255,.17); border-radius:99px; padding:.34rem .65rem; color:#e6e2d9; font-size:.7rem; }}
+    [data-testid="stMetric"] {{ background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:.95rem 1.05rem; box-shadow:0 2px 8px rgba(25,25,20,.025); }}
+    [data-testid="stMetricLabel"] p {{ color:var(--muted); font-size:.75rem; }}
+    [data-testid="stMetricValue"] {{ font-size:1.8rem; font-weight:650; letter-spacing:-.04em; }}
+    [data-testid="stDataFrame"], [data-testid="stExpander"] {{ border-color:var(--line); border-radius:10px; }}
+    [data-testid="stAlert"] {{ border-radius:10px; }}
+    [data-testid="stPlotlyChart"], [data-testid="stImage"] {{ border-radius:10px; }}
+    .section-note {{ color:var(--muted); font-size:.88rem; margin-top:-.45rem; margin-bottom:1.1rem; }}
+    .eyebrow {{ color:var(--muted); font-size:.68rem; text-transform:uppercase; letter-spacing:.13em; font-weight:700; }}
+    @media(max-width:700px) {{ .block-container {{ padding-top:1rem; }} .project-hero {{ border-radius:12px; }} .topline span:last-child {{ display:none; }} }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -73,33 +106,44 @@ results = get_results()
 wine = load_wine_data()
 
 st.markdown(
-    """
+    f"""
+    <div class="topline"><span>Model workspace&nbsp; / &nbsp;{section}</span><span>Experiment 01&nbsp; · &nbsp;UCI Wine recognition data</span></div>
     <div class="project-hero">
       <div class="project-kicker">A small machine-learning study</div>
-      <h1>Wine Classifier Lab Notes</h1>
-      <p>Three classifiers, thirteen measurements, and one held-out test split.</p>
+      <h1>Can chemistry tell these cultivars apart?</h1>
+      <p>Explore the measurements, compare three classifiers on the same held-out samples, and try a prediction of your own.</p>
+      <div class="hero-meta"><span>178 wine samples</span><span>13 chemical measurements</span><span>3 cultivar classes</span></div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
 if section == "Overview":
-    st.header("The question")
-    st.write(
-        "Can measurements of a wine sample help distinguish which of three cultivars it belongs to? "
-        "Here, three classifiers get the same examples and the same train/test split. The app compares "
-        "their predictions, then lets you try the saved models with your own slider values."
-    )
-    stats = st.columns(3)
-    stats[0].metric("Wine samples", len(wine.data))
-    stats[1].metric("Measurements", len(wine.feature_names))
-    stats[2].metric("Cultivars", len(wine.target_names))
-    st.subheader("What the label means")
-    st.write("The target is the cultivar group recorded in this small research dataset: " + ", ".join(wine.target_names) + ".")
-    st.info(
-        "This is a classroom-style dataset demo. The prediction is not a judgment of a wine’s quality, "
-        "authenticity, safety, or taste."
-    )
+    left, right = st.columns([1.25, .75], gap="large")
+    with left:
+        st.markdown('<div class="eyebrow">The study</div>', unsafe_allow_html=True)
+        st.subheader("A classification problem, made tangible")
+        st.write("The dataset records chemical measurements for wines from three cultivars. We train each model on one part of the data, then see how well it identifies samples it has not seen before.")
+        st.markdown("**The target:** the cultivar group recorded in the dataset — " + ", ".join(wine.target_names) + ".")
+    with right:
+        st.markdown('<div class="eyebrow">At a glance</div>', unsafe_allow_html=True)
+        st.markdown("<div style='height:.35rem'></div>", unsafe_allow_html=True)
+        st.metric("Samples in dataset", len(wine.data))
+        st.markdown("<div style='height:.55rem'></div>", unsafe_allow_html=True)
+        st.metric("Features per sample", len(wine.feature_names))
+    st.markdown("<div style='height:.6rem'></div>", unsafe_allow_html=True)
+    st.subheader("A quick tour")
+    tour = st.columns(3, gap="medium")
+    for col, number, title, detail in zip(
+        tour,
+        ["01", "02", "03"],
+        ["Explore", "Compare", "Predict"],
+        ["See the feature ranges and class balance.", "Review held-out scores and where errors occur.", "Adjust measurements and inspect class probabilities."],
+    ):
+        with col:
+            st.markdown(f"<div style='height:100%;min-height:122px;background:{panel};border:1px solid {line};border-radius:11px;padding:1rem 1.05rem'><div style='color:{accent};font-size:.7rem;letter-spacing:.12em;font-weight:700'>{number} &nbsp; / &nbsp; WORKFLOW</div><div style='font-size:1.05rem;font-weight:650;margin:.55rem 0 .25rem'>{title}</div><div style='color:{muted};font-size:.82rem'>{detail}</div></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:.55rem'></div>", unsafe_allow_html=True)
+    st.info("This is a teaching dataset. Predictions describe cultivar labels in this dataset; they do not assess a wine’s quality, authenticity, safety, or taste.")
 
 elif section == "Explore the data":
     st.header("Explore the data")
